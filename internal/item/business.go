@@ -6,7 +6,7 @@ import (
 	"social-todo-list/internal/common"
 )
 
-// Store khai báo ở phía dùng: business chỉ biết interface này, không biết MySQL.
+// Store khai báo ở phía dùng: business chỉ biết interface này, không biết PostgreSQL.
 type Store interface {
 	Create(ctx context.Context, it *Item) error
 	// Get trả common.ErrNotFound khi không có dòng nào.

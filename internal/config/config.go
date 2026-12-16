@@ -12,7 +12,7 @@ type Config struct {
 func Load() Config {
 	return Config{
 		HTTPAddr:  env("HTTP_ADDR", "127.0.0.1:8080"),
-		DBDSN:     env("DB_DSN", "todo:todo_local@tcp(127.0.0.1:3306)/todo?charset=utf8mb4&parseTime=True&loc=UTC"),
+		DBDSN:     env("DB_DSN", "postgres://todo:todo_local@127.0.0.1:5432/todo?sslmode=disable"),
 		JWTSecret: env("JWT_SECRET", "local-dev-only-change-me-32-bytes!!"),
 	}
 }

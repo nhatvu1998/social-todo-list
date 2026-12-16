@@ -10,7 +10,7 @@ import (
 	"social-todo-list/internal/testx"
 )
 
-// fakeStore thay MySQL trong test business.
+// fakeStore thay PostgreSQL trong test business.
 type fakeStore struct {
 	items []Item
 	limit int // limit lớn nhất từng được yêu cầu

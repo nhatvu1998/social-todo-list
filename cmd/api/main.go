@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
 	"social-todo-list/internal/config"
@@ -38,10 +38,11 @@ func serve(cfg config.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	// Không ping lúc khởi động: server vẫn lên khi MySQL chưa sẵn sàng, /readyz báo trạng thái.
+	// Không ping lúc khởi động: server vẫn lên khi PostgreSQL chưa sẵn sàng, /readyz báo trạng thái.
 	db, err := gorm.Open(
-		mysql.New(mysql.Config{DSN: cfg.DBDSN, SkipInitializeWithVersion: true}),
-		&gorm.Config{DisableAutomaticPing: true},
+		postgres.Open(cfg.DBDSN),
+		// TranslateError: trùng khoá thành gorm.ErrDuplicatedKey, dùng được cho like trùng (ngày 5).
+		&gorm.Config{DisableAutomaticPing: true, TranslateError: true},
 	)
 	if err != nil {
 		return fmt.Errorf("open db: %w", err)
@@ -95,7 +96,7 @@ func router(db *gorm.DB, ping func(context.Context) error) *gin.Engine {
 	})
 
 	v1 := r.Group("/v1")
-	item.NewHandler(item.NewService(item.NewMySQLStore(db))).Register(v1)
+	item.NewHandler(item.NewService(item.NewPostgresStore(db))).Register(v1)
 	// TODO(ngày 4): POST /v1/register, POST /v1/login; đặt auth.Require trước nhóm cần đăng nhập.
 	// TODO(ngày 5): POST và DELETE /v1/items/:id/like, GET /v1/items/:id/likes.
 	// TODO(ngày 6): Subscribe liked_count vào like.TopicLiked và like.TopicUnliked.

@@ -8,7 +8,7 @@ Repo thực hành cho lộ trình [Go trong 2 tuần](https://claude.ai/artifact
 Cần Docker Desktop đang mở.
 
 ```bash
-docker compose up -d --wait mysql
+docker compose up -d --wait postgres
 ```
 
 ```bash
@@ -19,8 +19,8 @@ Mở http://localhost:8080/readyz. Các API chưa làm trả về `501 not_imple
 
 | Lệnh | Việc |
 |---|---|
-| `make up` / `make run` | MySQL / API trên máy |
-| `make app` | MySQL và API, đều trong Docker |
+| `make up` / `make run` | PostgreSQL / API trên máy |
+| `make app` | PostgreSQL và API, đều trong Docker |
 | `make week2` | Thêm Redis, NATS (có JetStream), Jaeger (http://localhost:16686) |
 | `make test` | Toàn bộ test, bật `-race` |
 | `make todo` | Liệt kê test của các bài chưa làm |
@@ -42,7 +42,7 @@ Test xanh chưa có nghĩa là đã xong: bài chưa làm được bỏ qua. Xem
 ### Tuần 1: một service
 
 - [ ] **Ngày 1 · 14/12** Worker pool, fan-in, data race: [exercises/day01](exercises/day01/day01.go)
-- [ ] **Ngày 2 · 15/12** CRUD bằng GIN và MySQL: [storage](internal/item/storage_mysql.go), [handler](internal/item/transport_gin.go) *(không có test tự động, thử bằng Postman)*
+- [ ] **Ngày 2 · 15/12** CRUD bằng GIN và PostgreSQL: [storage](internal/item/storage_postgres.go), [handler](internal/item/transport_gin.go) *(không có test tự động, thử bằng Postman)*
 - [ ] **Ngày 3 · 16/12** [Business layer](internal/item/business.go), [middleware Recover](internal/middleware/recover.go)
 - [ ] **Ngày 4 · 17/12** bcrypt, JWT, middleware: [internal/auth](internal/auth/auth.go); thêm API register và login
 - [ ] **Ngày 5 · 18/12** [Like/unlike](internal/like/like.go), seek paging trong `Service.List`
@@ -63,8 +63,8 @@ Test xanh chưa có nghĩa là đã xong: bài chưa làm được bỏ qua. Xem
 
 ```
 cmd/api            điểm vào, nối các phần với nhau
-internal/item      transport_gin → business → storage_mysql
+internal/item      transport_gin → business → storage_postgres
 internal/common    kiểu lỗi chung và JSON lỗi
-migrations         schema, chạy khi volume MySQL còn trống
+migrations         schema, chạy khi volume PostgreSQL còn trống
 exercises          bài tập tách rời project
 ```

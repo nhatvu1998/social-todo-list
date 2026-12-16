@@ -1,19 +1,19 @@
 # Mật khẩu ở đây chỉ dùng cho local; mọi port chỉ mở trên 127.0.0.1.
 services:
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: postgres:17-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: root_local
-      MYSQL_DATABASE: todo
-      MYSQL_USER: todo
-      MYSQL_PASSWORD: todo_local
-    ports: ["127.0.0.1:3306:3306"]
+      POSTGRES_DB: todo
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo_local
+    ports: ["127.0.0.1:5432:5432"]
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
       # Chỉ chạy khi volume còn trống. Đổi schema: make reset
       - ./migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysql -h127.0.0.1 -utodo -ptodo_local todo -e 'SELECT 1'"]
+      # -h 127.0.0.1: server tạm lúc chạy migration không nghe TCP, nên chưa bị coi là sẵn sàng
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "todo", "-d", "todo"]
       interval: 3s
       timeout: 3s
       retries: 40
@@ -23,11 +23,11 @@ services:
     build: .
     environment:
       HTTP_ADDR: ":8080"
-      DB_DSN: "todo:todo_local@tcp(mysql:3306)/todo?charset=utf8mb4&parseTime=True&loc=UTC"
+      DB_DSN: "postgres://todo:todo_local@postgres:5432/todo?sslmode=disable"
       JWT_SECRET: "local-dev-only-change-me-32-bytes!!"
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
-      mysql: { condition: service_healthy }
+      postgres: { condition: service_healthy }
 
   redis:
     profiles: ["week2"]
@@ -46,4 +46,4 @@ services:
     ports: ["127.0.0.1:16686:16686", "127.0.0.1:4317:4317"]
 
 volumes:
-  mysql-data:
+  postgres-data:
