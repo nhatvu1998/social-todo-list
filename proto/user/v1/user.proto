@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "social-todo-list/gen/user/v1;userv1";
+
+// Ngày 11: item service gọi user service qua gRPC thay cho REST.
+// TODO(ngày 11): thêm BatchGetUsers để tránh N+1 khi liệt kê item, rồi sinh code
+// bằng buf hoặc protoc vào thư mục gen/.
+service UserService {
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+}
+
+message GetUserRequest {
+  int64 id = 1;
+}
+
+message GetUserResponse {
+  int64 id = 1;
+  string display_name = 2;
+}

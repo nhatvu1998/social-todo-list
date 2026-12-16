@@ -1,0 +1,8 @@
+{
+  "go.testFlags": ["-race", "-v"],
+  "go.coverOnSave": false,
+  "[go]": {
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+  }
+}
